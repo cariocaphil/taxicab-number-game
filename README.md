@@ -3,6 +3,8 @@
 [![CI](https://github.com/cariocaphil/taxicab-number-game/actions/workflows/ci.yml/badge.svg)](https://github.com/cariocaphil/taxicab-number-game/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/cariocaphil/taxicab-number-game/graph/badge.svg)](https://codecov.io/gh/cariocaphil/taxicab-number-game)
 
+**Live Demo:** [https://taxicab-number-game.vercel.app/](https://taxicab-number-game.vercel.app/)
+
 An interactive educational mathematics game inspired by the famous Hardy–Ramanujan number **1729** and the broader sequence of numbers that share its remarkable property.
 
 > **Note:** The Codecov badge becomes meaningful after Codecov is connected to this repository and at least one coverage upload has succeeded (see [Continuous integration](#continuous-integration) below).
@@ -91,6 +93,7 @@ Generation uses **bounded random sampling** (128 attempts) then a **capped seque
 - React Testing Library
 - GitHub Actions CI
 - Codecov (coverage uploads from CI)
+- Vercel (preview and production continuous delivery)
 - Plain CSS with CSS custom properties
 - Three.js with React Three Fiber and Drei (lazy-loaded 3D visualization)
 - i18next with react-i18next (English-only internationalization foundation)
@@ -213,6 +216,28 @@ To block merges until CI is green, configure either branch protection or a repos
 
 Require the GitHub Actions CI check for merge gating. Treat Codecov as informational until you intentionally tighten coverage policy.
 
+## Deployment
+
+Hosting and continuous delivery use **Vercel’s native GitHub integration**. GitHub Actions continues to own CI (lint, typecheck, test, build, Codecov); Vercel owns preview and production deploys. This repository does not ship Vercel CLI scripts, deploy tokens, or custom deploy workflows.
+
+- **Pull requests** targeting `main` receive a Vercel **preview** deployment.
+- **Merges to `main`** trigger a Vercel **production** deployment.
+- **Production URL:** [https://taxicab-number-game.vercel.app/](https://taxicab-number-game.vercel.app/)
+
+`pnpm build` produces a static site in `dist/` (Vite’s default output). Vercel’s automatic Vite detection is preferred; there is no committed `vercel.json`.
+
+### Vercel project settings
+
+The GitHub repository is already connected in the Vercel dashboard. Confirm these settings if you re-import or audit the project:
+
+- **Framework preset:** Vite
+- **Install command:** Vercel’s default (detects pnpm from `packageManager` / `pnpm-lock.yaml`)
+- **Build command:** `pnpm build`
+- **Output directory:** `dist`
+- **Production branch:** `main`
+
+Pull requests receive preview deployment comments and status checks through the Vercel GitHub app. Do not commit Vercel tokens, `.vercel` local state, or other secrets.
+
 ## Project status
 
 - **PR #1** — Project Foundation & Application Shell
@@ -222,6 +247,7 @@ Require the GitHub Actions CI check for merge gating. Treat Codecov as informati
 - **PR #5** — Interactive 3D Cube Visualization
 - **PR #6** — Internationalization Foundation (i18n)
 - **PR #7** — Continuous Integration & Codecov
+- **PR #8** — Continuous Delivery with Vercel
 
 ## Roadmap (provisional)
 
@@ -232,7 +258,7 @@ Require the GitHub Actions CI check for merge gating. Treat Codecov as informati
 - **PR #5** — Interactive 3D Cube Visualization
 - **PR #6** — Internationalization Foundation (i18n)
 - **PR #7** — Continuous Integration & Codecov
-- **PR #8** — Continuous delivery / Vercel integration
+- **PR #8** — Continuous Delivery with Vercel
 
 ## License
 
