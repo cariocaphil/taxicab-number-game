@@ -1,0 +1,14 @@
+# Coverage status checks are informational only until a baseline is established.
+# They do not block merges by themselves; require the CI workflow check instead.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: 'header, diff, files'
+  behavior: default

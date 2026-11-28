@@ -1,6 +1,11 @@
 # The Taxicab Number Game
 
+[![CI](https://github.com/cariocaphil/taxicab-number-game/actions/workflows/ci.yml/badge.svg)](https://github.com/cariocaphil/taxicab-number-game/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/cariocaphil/taxicab-number-game/graph/badge.svg)](https://codecov.io/gh/cariocaphil/taxicab-number-game)
+
 An interactive educational mathematics game inspired by the famous Hardy–Ramanujan number **1729** and the broader sequence of numbers that share its remarkable property.
+
+> **Note:** The Codecov badge becomes meaningful after Codecov is connected to this repository and at least one coverage upload has succeeded (see [Continuous integration](#continuous-integration) below).
 
 ## Motivation
 
@@ -82,8 +87,10 @@ Generation uses **bounded random sampling** (128 attempts) then a **capped seque
 - Vite
 - pnpm
 - Oxlint
-- Vitest
+- Vitest (with `@vitest/coverage-v8`)
 - React Testing Library
+- GitHub Actions CI
+- Codecov (coverage uploads from CI)
 - Plain CSS with CSS custom properties
 - Three.js with React Three Fiber and Drei (lazy-loaded 3D visualization)
 - i18next with react-i18next (English-only internationalization foundation)
@@ -141,8 +148,17 @@ pnpm dev
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:coverage
 pnpm test:watch
 ```
+
+- `pnpm lint` — Oxlint
+- `pnpm typecheck` — TypeScript project references (`tsc -b`)
+- `pnpm test` — Vitest once (no watch)
+- `pnpm test:coverage` — Vitest once with V8 coverage (`text`, `html`, and `lcov` reporters)
+- `pnpm test:watch` — Vitest in watch mode for local development
+
+After `pnpm test:coverage`, open `coverage/index.html` in a browser to inspect the HTML report. The `coverage/` directory is gitignored.
 
 Domain unit tests run under Vitest’s node environment and do not require a browser; they stay free of visualization imports. Visualization layout math is tested without a real WebGL context; Canvas rendering is mocked at the module boundary. Shared helpers in `cubeVisualizationAssertions.ts` cover math-label and fallback assertions across the visualization suites. Vitest boots the English i18n resource in `src/test/setup.ts` so component tests assert real English copy rather than mocked translation keys.
 
@@ -158,6 +174,45 @@ Preview the production build with:
 pnpm preview
 ```
 
+## Continuous integration
+
+Every pull request targeting `main`, every push to `main`, and manual `workflow_dispatch` runs trigger `.github/workflows/ci.yml` on `ubuntu-latest`. The single CI job:
+
+1. Installs dependencies with `pnpm install --frozen-lockfile`
+2. Runs Oxlint (`pnpm lint`)
+3. Runs TypeScript checking (`pnpm typecheck`)
+4. Runs Vitest with coverage (`pnpm test:coverage`)
+5. Builds the production app (`pnpm build`)
+6. Uploads `coverage/lcov.info` to Codecov
+
+Coverage thresholds are not enforced in Vitest yet. Codecov status checks are configured as informational in `codecov.yml` so coverage reporting does not act as a hard merge gate on its own.
+
+### Codecov setup (manual)
+
+This repository is public. Codecov still typically needs a repository upload token for uploads to protected branches such as `main`.
+
+1. Sign in at [codecov.io](https://codecov.io) with GitHub and add `cariocaphil/taxicab-number-game`.
+2. Copy the repository upload token from Codecov.
+3. In GitHub → **Settings → Secrets and variables → Actions**, create a repository secret named `CODECOV_TOKEN` with that value.
+4. Re-run the CI workflow (or merge a PR) and confirm the Codecov upload step succeeds in the job log.
+5. Confirm the coverage badge and Codecov project page show data after the first successful upload.
+
+Pull requests from forks do not receive repository secrets. The Codecov action falls back to tokenless upload for fork PRs when Codecov allows it; upload problems are logged but do not fail the CI job (`fail_ci_if_error: false`).
+
+Do not commit tokens or other secrets.
+
+### Requiring CI before merge
+
+To block merges until CI is green, configure either branch protection or a repository ruleset on `main`:
+
+1. GitHub → **Settings → Rules → Rulesets** (or **Branches → Branch protection rules**).
+2. Target `main`.
+3. Enable **Require status checks to pass**.
+4. Add the CI job check (workflow name **CI**, job **Lint, typecheck, test, and build**).
+5. Optionally require a pull request before merging and disallow bypass for administrators as appropriate.
+
+Require the GitHub Actions CI check for merge gating. Treat Codecov as informational until you intentionally tighten coverage policy.
+
 ## Project status
 
 - **PR #1** — Project Foundation & Application Shell
@@ -166,6 +221,7 @@ pnpm preview
 - **PR #4** — Spot the Taxicab Number (A001235 selection + dynamic reveal)
 - **PR #5** — Interactive 3D Cube Visualization
 - **PR #6** — Internationalization Foundation (i18n)
+- **PR #7** — Continuous Integration & Codecov
 
 ## Roadmap (provisional)
 
@@ -175,7 +231,8 @@ pnpm preview
 - **PR #4** — Spot the Taxicab Number (mixed-digit discovery + dynamic reveal)
 - **PR #5** — Interactive 3D Cube Visualization
 - **PR #6** — Internationalization Foundation (i18n)
-- **PR #7** — Number Discovery Game (player guesses)
+- **PR #7** — Continuous Integration & Codecov
+- **PR #8** — Continuous delivery / Vercel integration
 
 ## License
 
